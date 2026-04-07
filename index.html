@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>concept72 — Sales Reference Tool</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --blue:#236192;
+    --blue-light:#0082BA;
+    --blue-bg:#EBF3F9;
+    --grey:#707372;
+    --grey-light:#F5F5F5;
+    --grey-mid:#E8E8E8;
+    --black:#1A1A1A;
+    --green:#046A38;
+    --white:#ffffff;
+    --border:#D8D8D8;
+    --text-muted:#707372;
+    --amber-bg:#FAEEDA;
+    --amber-text:#854F0B;
+    --green-bg:#EAF3DE;
+    --green-text:#3B6D11;
+    --grey-bg:#F1EFE8;
+    --grey-text:#5F5E5A;
+  }
+  body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#F2F4F6;color:var(--black);min-height:100vh;font-size:14px}
+  
+  /* HEADER */
+  .header{background:var(--blue);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .wordmark{font-size:20px;letter-spacing:-0.02em}
+  .wordmark span:first-child{color:#0082BA;font-weight:400}
+  .wordmark span:last-child{color:#fff;font-weight:700}
+  .header-sub{font-size:10px;color:rgba(255,255,255,0.6);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+  .header-right{font-size:10px;color:rgba(255,255,255,0.5);text-align:right}
+
+  /* TABS */
+  .tab-bar{background:var(--white);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:57px;z-index:99}
+  .tab-bar::-webkit-scrollbar{display:none}
+  .tab-btn{flex-shrink:0;padding:14px 20px;font-size:12px;font-weight:500;color:var(--text-muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:0.03em;white-space:nowrap}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+  /* CONTENT */
+  .content{padding:16px;max-width:800px;margin:0 auto}
+  .section{display:none}
+  .section.active{display:block}
+
+  /* CARDS */
+  .card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px}
+  .card-title{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--grey-mid)}
+
+  /* FILTER PILLS */
+  .filter-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:var(--white);color:var(--text-muted);cursor:pointer;font-weight:500}
+  .pill.active{background:var(--blue);color:var(--white);border-color:var(--blue)}
+
+  /* TABLES */
+  .tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .tbl th{font-size:10px;font-weight:600;color:var(--text-muted);text-align:left;padding:8px;border-bottom:1px solid var(--grey-mid);text-transform:uppercase;letter-spacing:0.05em;background:var(--grey-light)}
+  .tbl td{padding:10px 8px;border-bottom:1px solid var(--grey-mid);vertical-align:middle;color:var(--black)}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tbody tr:hover td{background:var(--grey-light)}
+
+  /* BADGES */
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
+  .b-land{background:#E6F1FB;color:#0C447C}
+  .b-arch{background:var(--amber-bg);color:var(--amber-text)}
+  .b-ctrl{background:var(--green-bg);color:var(--green-text)}
+  .b-blue{background:#E6F1FB;color:#0C447C}
+  .b-amber{background:var(--amber-bg);color:var(--amber-text)}
+  .b-green{background:var(--green-bg);color:var(--green-text)}
+  .b-gray{background:var(--grey-bg);color:var(--grey-text)}
+
+  .price-val{font-weight:700;color:var(--blue);font-size:13px}
+
+  /* CALCULATOR */
+  .calc-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .calc-row label{font-size:12px;color:var(--text-muted);min-width:170px;font-weight:500}
+  .calc-row input[type=number],.calc-row select{padding:8px 12px;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:6px;background:var(--grey-light);color:var(--black);min-width:100px}
+  .calc-row select{min-width:200px}
+
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+  .metric{background:var(--grey-light);border:1px solid var(--grey-mid);border-radius:6px;padding:12px}
+  .metric-label{font-size:10px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+  .metric-value{font-size:22px;font-weight:700;color:var(--blue)}
+  .metric-unit{font-size:10px;color:var(--text-muted);margin-top:2px}
+  .metric.na .metric-value{font-size:16px;color:var(--text-muted)}
+
+  .note-bar{font-size:11px;color:var(--text-muted);padding:10px 12px;background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:0 4px 4px 0;margin-top:10px;line-height:1.6}
+  .warn-bar{font-size:11px;color:var(--amber-text);padding:10px 12px;background:var(--amber-bg);border-left:3px solid #BA7517;border-radius:0 4px 4px 0;margin-top:8px;line-height:1.6}
+
+  /* FLAGS */
+  .flag-group-title{font-size:10px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--grey-mid)}
+  .flag-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--grey-mid)}
+  .flag-item:last-child{border-bottom:none}
+  .flag-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}
+  .flag-trigger{font-size:12px;font-weight:600;color:var(--black);margin-bottom:3px}
+  .flag-action{font-size:11px;color:var(--text-muted);line-height:1.5}
+
+  /* FOOTER */
+  .footer{text-align:center;padding:24px 16px;font-size:10px;color:var(--text-muted);letter-spacing:0.05em}
+  .footer-mark span:first-child{color:var(--blue-light);font-weight:400}
+  .footer-mark span:last-child{color:var(--grey);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="wordmark"><span>concept</span><span>72</span></div>
+    <div class="header-sub">Sales Reference Tool</div>
+  </div>
+  <div class="header-right">Yves Azzi<br>Outdoor Lighting & Sound Consultant</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('pricing',this)">Fixture Pricing</button>
+  <button class="tab-btn" onclick="showTab('supplies',this)">Job Supplies</button>
+  <button class="tab-btn" onclick="showTab('flags',this)">Site Visit Flags</button>
+  <button class="tab-btn" onclick="showTab('beam',this)">Beam Spread</button>
+</div>
+
+<div class="content">
+
+  <!-- PRICING -->
+  <div id="tab-pricing" class="section active">
+    <div class="card">
+      <div class="card-title">Fixture sell price — per unit installed, all-in</div>
+      <div class="filter-row">
+        <div class="pill active" onclick="filterPricing('all',this)">All</div>
+        <div class="pill" onclick="filterPricing('Landscape',this)">Landscape</div>
+        <div class="pill" onclick="filterPricing('Architectural',this)">Architectural</div>
+        <div class="pill" onclick="filterPricing('Control System',this)">Control Systems</div>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Category</th><th>Fixture</th><th>Application</th><th>Sell Price</th></tr></thead>
+        <tbody id="pricing-body"></tbody>
+      </table>
+      <div class="note-bar">Price is all-in per fixture — labour, supplies, wire, truck included. Client sees fixture count × price only. LMN calculates first; override if per-fixture rate falls below these targets.</div>
+    </div>
+  </div>
+
+  <!-- SUPPLIES -->
+  <div id="tab-supplies" class="section">
+    <div class="card">
+      <div class="card-title">Material calculator</div>
+      <div class="calc-row">
+        <label>Fixtures in this work area</label>
+        <input type="number" id="fix-count" value="20" min="1" max="300" oninput="calcSupplies()"/>
+      </div>
+      <div class="calc-row">
+        <label>Work area type</label>
+        <select id="work-type" onchange="calcSupplies()">
+          <option value="landscape">Landscape — in-ground</option>
+          <option value="architectural">Architectural — house / shed / pergola</option>
+          <option value="mixed">Mixed</option>
+        </select>
+      </div>
+      <div class="calc-row">
+        <label>Property size</label>
+        <select id="surface-type" onchange="calcSupplies()">
+          <option value="standard">Standard — average property</option>
+          <option value="large">Large property / long wire runs</option>
+        </select>
+      </div>
+      <div class="metrics" id="supply-results"></div>
+      <div id="supply-notes"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Transformer sizing</div>
+      <table class="tbl">
+        <thead><tr><th>Fixture count</th><th>Transformer</th><th>LMN item</th></tr></thead>
+        <tbody>
+          <tr><td>Under 10 fixtures</td><td><strong>75W</strong></td><td>Transformer 75W</td></tr>
+          <tr><td>10 – 20 fixtures</td><td><strong>150W</strong></td><td>Transformer 150W</td></tr>
+          <tr><td>20 – 40 fixtures</td><td><strong>300W</strong></td><td>Transformer 300W</td></tr>
+        </tbody>
+      </table>
+      <div class="note-bar">Multiple transformers may be needed for large work areas. Add per zone where required.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Situational supplies — add to invoice after</div>
+      <table class="tbl">
+        <thead><tr><th>Item</th><th>When to add</th><th>Qty guide</th></tr></thead>
+        <tbody>
+          <tr><td>Hex louver</td><td>Fixture causes glare near walkway or entry</td><td>1 per fixture</td></tr>
+          <tr><td>Frosted lens</td><td>Output too harsh in visible sightline</td><td>1 per fixture</td></tr>
+          <tr><td>Outlet cover</td><td>Exterior plug has no weatherproof cover</td><td>1 per outlet</td></tr>
+          <tr><td>Stake cover brass</td><td>Premium finish requested on stakes</td><td>1 per fixture</td></tr>
+          <tr><td>Black cedar mulch</td><td>Disturbed areas need restoration</td><td>By area — add after</td></tr>
+          <tr><td>PL glue</td><td>Ledge light installation</td><td>1 tube per 10 ledge lights</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FLAGS -->
+  <div id="tab-flags" class="section">
+    <div class="card">
+      <div class="card-title">Site visit checklist — flag and note everything</div>
+
+      <div class="flag-group-title">Glare and optics</div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Fixture pointing up near entry path or front door</div><div class="flag-action">Flag for hex louver. Note in work area client notes.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Bright fixture in direct sightline from seating or windows</div><div class="flag-action">Flag for frosted lens. Note which fixture position.</div></div></div>
+
+      <div class="flag-group-title">Power and connections</div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Exterior plug with no weatherproof cover</div><div class="flag-action">Add outlet cover to estimate. Note location.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Shed or basement — unclear plug setup</div><div class="flag-action">Add 3-to-1 plug as standard. Always one per job.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Drilling through exterior wall (shed, house)</div><div class="flag-action">Add electrical putty — 0.5 unit per penetration point.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Gutter mount or screw into gutter</div><div class="flag-action">Silicone caulking — 1 tube per house, 0.5 per shed or pergola.</div></div></div>
+
+      <div class="flag-group-title">Wire and property size</div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Property is large or wire runs are unusually long</div><div class="flag-action">Flag as large property. Apply wire surcharge. Note estimated run lengths in client notes.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Multiple disconnected zones far apart</div><div class="flag-action">Note number of zones — affects valve box count and wire runs.</div></div></div>
+
+      <div class="flag-group-title">Finish and aesthetics</div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Stake visible in premium area (front entry, feature bed)</div><div class="flag-action">Offer brass stake cover upgrade. Add to estimate.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Disturbed mulch areas after install</div><div class="flag-action">Flag black cedar mulch — add to invoice after job completion.</div></div></div>
+      <div class="flag-item"><div class="flag-dot"></div><div><div class="flag-trigger">Transformer location needs a clean mount</div><div class="flag-action">Wood plaque — standard on every job. Confirm location at site visit.</div></div></div>
+    </div>
+  </div>
+
+  <!-- BEAM -->
+  <div id="tab-beam" class="section">
+    <div class="card">
+      <div class="card-title">Beam spread by application</div>
+      <table class="tbl">
+        <thead><tr><th style="width:35%">Application</th><th style="width:20%">Beam spread</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tree uplight</strong><br><span style="font-size:10px;color:var(--text-muted)">specimen trees, narrow canopy, conifers</span></td><td><span class="badge b-blue">15°–30°</span></td><td>Tight column. Tall conifers, specimen trees, narrow canopy.</td></tr>
+          <tr><td><strong>Tree uplight</strong><br><span style="font-size:10px;color:var(--text-muted)">broad canopy wash</span></td><td><span class="badge b-blue">45°–60°</span></td><td>Wide wash. Maples, oaks, large spreading canopy.</td></tr>
+          <tr><td><strong>Wall grazing</strong><br><span style="font-size:10px;color:var(--text-muted)">stone, brick, texture</span></td><td><span class="badge b-amber">10°–15°</span></td><td>Fixture close to wall. Tight beam reveals texture. Critical to get angle right.</td></tr>
+          <tr><td><strong>Wall washing</strong><br><span style="font-size:10px;color:var(--text-muted)">smooth facade</span></td><td><span class="badge b-amber">30°–60°</span></td><td>Even flood across flat surface. Distance from wall drives choice.</td></tr>
+          <tr><td><strong>Path lighting</strong></td><td><span class="badge b-green">60°</span></td><td>Wide angle pushes light across path surface. Pairs with G4 path fixtures.</td></tr>
+          <tr><td><strong>Garden bed / shrubs</strong></td><td><span class="badge b-green">30°–45°</span></td><td>Mid spread for layered planting. Mini uplights and well lights.</td></tr>
+          <tr><td><strong>Downlight / moonlight</strong><br><span style="font-size:10px;color:var(--text-muted)">tree or pergola mounted</span></td><td><span class="badge b-amber">45°–60°</span></td><td>Wider spread softens pool below. Creates natural moonlit feel.</td></tr>
+          <tr><td><strong>Hardscape / ledge</strong></td><td><span class="badge b-gray">Integrated</span></td><td>Fixed-angle integrated LED. No bulb selection needed. Direction set at install.</td></tr>
+          <tr><td><strong>Underwater / pond</strong></td><td><span class="badge b-blue">30°, 45°, or 60°</span></td><td>Selected based on what is being lit from the water. LT2801 fixture.</td></tr>
+          <tr><td><strong>RGB / colour accent</strong></td><td><span class="badge b-blue">30°–45°</span></td><td>RGBW MR16 bulbs or RGB hardscape. Standard spread — colour is the feature.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-mark"><span>concept</span><span>72</span></div>
+  <div style="margin-top:4px">Outdoor Lighting & Sound Crafted For Refined Ambience &nbsp;·&nbsp; Internal Sales Reference &nbsp;·&nbsp; v1.0</div>
+</div>
+
+<script>
+const pricingData=[
+  {cat:'Landscape',fixture:'Up Bullet-Light 2101',app:'Garden or Mulch',price:'$325'},
+  {cat:'Landscape',fixture:'Up Bullet-Light 2101',app:'Tree Mounted',price:'$375'},
+  {cat:'Landscape',fixture:'Up Bullet-Light 2101',app:'River Rock',price:'$350'},
+  {cat:'Landscape',fixture:'Up Bullet-Light MR11',app:'Garden or Mulch',price:'$350'},
+  {cat:'Landscape',fixture:'Down-Moonlight 2101',app:'Tree Mounted',price:'$375'},
+  {cat:'Landscape',fixture:'Down-Moonlight 2102',app:'Tree Mounted',price:'$400'},
+  {cat:'Architectural',fixture:'Down Light 2101',app:'Shed',price:'$365'},
+  {cat:'Architectural',fixture:'Down Light 2101',app:'House',price:'$450'},
+  {cat:'Architectural',fixture:'Down Light 2101',app:'Pergola',price:'$400'},
+  {cat:'Architectural',fixture:'Down Light MR11',app:'Shed',price:'$375'},
+  {cat:'Architectural',fixture:'Down Light MR11',app:'House',price:'$450'},
+  {cat:'Architectural',fixture:'Down Light MR11',app:'Pergola',price:'$400'},
+  {cat:'Landscape',fixture:'Path Lights',app:'Garden',price:'$375'},
+  {cat:'Landscape',fixture:'Well-Recessed Up-Light',app:'Grass',price:'$360'},
+  {cat:'Landscape',fixture:'Well-Recessed Up-Light',app:'River Rock',price:'$375'},
+  {cat:'Landscape',fixture:'Flush Mount-Core Drilled',app:'Driveway or Walkway',price:'$350'},
+  {cat:'Landscape',fixture:'Ledge-Light',app:'Retaining Wall',price:'$325'},
+  {cat:'Landscape',fixture:'Ledge-Light',app:'Garden Bed-Wall',price:'$325'},
+  {cat:'Landscape',fixture:'Ledge-Light',app:'Steps-Staircase',price:'$350'},
+  {cat:'Landscape',fixture:'Post Lights',app:'Wood Fence',price:'$325'},
+  {cat:'Landscape',fixture:'Post Lights',app:'Metal Fence',price:'$350'},
+  {cat:'Architectural',fixture:'Hanging Light-Decorative',app:'Pergola',price:'$375'},
+  {cat:'Control System',fixture:'SMRTscape Gateway',app:'To Internet',price:'$700'},
+  {cat:'Control System',fixture:'SMRTscape LPCU',app:'To Transformer',price:'$250'},
+  {cat:'Control System',fixture:'Wifi Socket',app:'To Transformer',price:'$350'},
+  {cat:'Control System',fixture:'PhotoCell',app:'To Transformer',price:'$150'},
+];
+
+function catClass(c){
+  if(c==='Landscape') return 'b-land';
+  if(c==='Architectural') return 'b-arch';
+  return 'b-ctrl';
+}
+
+function renderPricing(filter){
+  const body=document.getElementById('pricing-body');
+  const rows=filter==='all'?pricingData:pricingData.filter(r=>r.cat===filter);
+  body.innerHTML=rows.map(r=>`
+    <tr>
+      <td><span class="badge ${catClass(r.cat)}">${r.cat}</span></td>
+      <td>${r.fixture}</td>
+      <td>${r.app}</td>
+      <td class="price-val">${r.price}</td>
+    </tr>
+  `).join('');
+}
+
+function filterPricing(f,el){
+  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderPricing(f);
+}
+
+function calcSupplies(){
+  const f=parseInt(document.getElementById('fix-count').value)||0;
+  const wt=document.getElementById('work-type').value;
+  const st=document.getElementById('surface-type').value;
+
+  const tape=Math.ceil(f/15);
+  const valveBox=Math.max(1,Math.ceil(f/20));
+  const heatShrink=wt==='landscape'?0:f*2;
+  const smallSilicone=wt==='architectural'?Math.ceil(f/2):f*2;
+  const largeSilicone=wt==='architectural'?Math.ceil(f/4):Math.ceil(f/3);
+  const staples=Math.ceil(f/15);
+  const screws=f*2;
+
+  const items=[
+    {label:'Colour coding tape',value:tape,unit:tape===1?'roll':'rolls',na:false},
+    {label:'Valve box / hub',value:valveBox,unit:valveBox===1?'unit':'units',na:false},
+    {label:'Heat shrink',value:heatShrink,unit:'pieces',na:wt==='landscape',naText:'N/A — landscape'},
+    {label:'Small silicone connectors',value:smallSilicone,unit:'pieces',na:false},
+    {label:'Large silicone connectors',value:largeSilicone,unit:'pieces',na:false},
+    {label:'Staple packs',value:staples,unit:staples===1?'pack':'packs',na:false},
+    {label:'Screws / hardware',value:screws,unit:'pieces',na:false},
+  ];
+
+  document.getElementById('supply-results').innerHTML=items.map(i=>`
+    <div class="metric${i.na?' na':''}">
+      <div class="metric-label">${i.label}</div>
+      <div class="metric-value">${i.na?i.naText:i.value}</div>
+      ${!i.na?`<div class="metric-unit">${i.unit}</div>`:''}
+    </div>
+  `).join('');
+
+  let notes=['Wood plaque — 1 per job standard.','3-to-1 plug — 1 per job standard.','Electrical putty — 0.5 unit per job standard.'];
+  if(wt==='architectural'||wt==='mixed') notes.push('Silicone caulking — 1 tube per house, 0.5 per shed or pergola.');
+
+  document.getElementById('supply-notes').innerHTML=`<div class="note-bar">${notes.join('&nbsp; · &nbsp;')}</div>`
+    +(st==='large'?'<div class="warn-bar">Large property flagged — apply wire surcharge. Note estimated run lengths in client notes.</div>':'');
+}
+
+function showTab(name,el){
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+renderPricing('all');
+calcSupplies();
+</script>
+</body>
+</html>
